@@ -13,7 +13,7 @@ torch
 sentence-transformers
 streamlit_ace
 nbformat
-base64
+
 ast
 io
 traceback
