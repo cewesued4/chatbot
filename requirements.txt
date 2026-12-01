@@ -13,3 +13,11 @@ torch
 sentence-transformers
 jupyter_client.manager
 streamlit_ace
+nbformat
+base64
+ast
+io
+traceback
+matplotlib
+uuid
+sys

@@ -1,11 +1,3 @@
-"""
-Notebook-style interface in Streamlit, with LLM access from inside cells.
-
-Run:
-    pip install streamlit openai anthropic pandas matplotlib nbformat
-    export OPENAI_API_KEY=sk-...   # or ANTHROPIC_API_KEY
-    streamlit run notebook_app.py
-"""
 import ast
 import base64
 import contextlib
@@ -21,7 +13,7 @@ import streamlit as st
 import matplotlib.pyplot as plt
 PROVIDERS = {
     "OpenAI": {"env": "OPENAI_API_KEY", "model": "gpt-4o"},  # swap for your model
-    "Anthropic": {"env": "ANTHROPIC_API_KEY", "model": "claude-sonnet-5-5"},
+    #"Anthropic": {"env": "ANTHROPIC_API_KEY", "model": "claude-sonnet-5-5"},
 }
 
 st.set_page_config(page_title="LLM Notebook", layout="wide")
@@ -56,13 +48,15 @@ def ask(prompt, system="You are a helpful assistant.", max_tokens=1024, history=
         )
         return resp.choices[0].message.content or ""
 
-    import anthropic
+    #import anthropic
 
-    messages = history + [{"role": "user", "content": prompt}]
-    resp = anthropic.Anthropic(api_key=key).messages.create(
-        model=model, max_tokens=max_tokens, system=system, messages=messages
-    )
-    return "".join(b.text for b in resp.content if b.type == "text")
+    #messages = history + [{"role": "user", "content": prompt}]
+    #resp = anthropic.Anthropic(api_key=key).messages.create(
+        #model=model, max_tokens=max_tokens, system=system, messages=messages
+    #)
+    #return "".join(b.text for b in resp.content if b.type == "text")
+    #)
+    #return "".join(b.text for b in resp.content if b.type == "text")
 
 
 # --------------------------------------------------------------------------
