@@ -12,7 +12,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")  # headless matplotlib
 import streamlit as st
 import matplotlib.pyplot as plt
 PROVIDERS = {
-    "OpenAI": {"env": "OPENAI_API_KEY", "model": "gpt-4o"},  
+    "OpenAI": {"env": "OPENAI_API_KEY", "model": "gpt-4o"}
     
 }
 
