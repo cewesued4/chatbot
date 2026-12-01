@@ -13,6 +13,4 @@ torch
 sentence-transformers
 streamlit_ace
 nbformat
-
-
 matplotlib
