@@ -136,8 +136,10 @@ def run_r(src, workdir, timeout=120):
     """Run one R cell with Rscript, keeping variables and packages between cells."""
     rscript = shutil.which("Rscript")
     if not rscript:
-        return [("error", "Rscript was not found. Install R (https://cran.r-project.org) "
-                          "and make sure `Rscript` is on your PATH.")]
+        return [(
+    "error",
+    "Rscript was not found. Install R (https://cran.r-project.org) and make sure Rscript is on your PATH."
+)]
 
     fwd = lambda name: os.path.join(workdir, name).replace("\\", "/")  # R wants forward slashes
     ws, pk, plots = fwd("workspace.RData"), fwd("packages.txt"), fwd("plot_%03d.png")
@@ -259,10 +261,11 @@ def move_cell(i, delta):
 #restarting a kernel, clearing all variables and outputs
 def reset_kernel():
     st.session_state.ns = fresh_namespace() #erases all Python variables
-    for leftover in ("workspace.RData", "packages.txt"): #erases the saved R workspace
-        path = os.path.join(st.session_state.r_dir, leftover)
-        if os.path.exists(path):
-            os.remove(path)
+    if st.session_state.r_dir:
+        for leftover in ("workspace.RData", "packages.txt"): #erases the saved R workspace
+            path = os.path.join(st.session_state.r_dir, leftover)
+            if os.path.exists(path):
+                os.remove(path)
     st.session_state.counter = 0 #resetting execution numbering
     for c in st.session_state.cells: #looping through all the cells, and removes outputs and execution numbers
         c["outputs"], c["n"] = [], None
