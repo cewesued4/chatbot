@@ -321,6 +321,8 @@ if (!requireNamespace("package_name", quietly = TRUE)) {{
 }}
 
 before calling library(package_name).
+
+For any error, make a list of at least five suggestions to the user's code.
 """
 
     prompt = f"""
