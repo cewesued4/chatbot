@@ -98,10 +98,35 @@ def run_code(src, ns):
                 outputs.append(("image", img.getvalue()))
             plt.close("all")
     except Exception:
+        err = traceback.format_exc()
         if buf.getvalue():
             outputs.append(("text", buf.getvalue()))
-        outputs.append(("error", traceback.format_exc()))
+        outputs.append(("error", err))
+        try:
+            suggestions = ask(
+                prompt=f"""
+The following Python code produced an error.
+
+Code:
+{src}
+
+Error:
+{err}
+
+Provide:
+1. A short explanation of the error.
+2. At least 5 concrete suggestions.
+3. A corrected code example if possible.
+""",
+                system="You are a Python debugging assistant.",
+                max_tokens=1000
+            )
+            outputs.append(("text", suggestions))
+        except Exception:
+            pass
+
     return outputs
+    
 
 #R cannot run inside the Python process the way exec() does, so every R cell is run with the
 #`Rscript` command line tool (R must be installed and on your PATH). Since each Rscript call is
@@ -179,8 +204,33 @@ def run_r(src, workdir, timeout=120):
     if proc.stdout.strip():
         outputs.append(("text", proc.stdout))
     if proc.stderr.strip():
-        #A non-zero exit code means the R code failed; otherwise stderr is just messages/warnings.
-        outputs.append(("error" if proc.returncode != 0 else "text", proc.stderr))
+        if proc.returncode != 0:
+            outputs.append(("error", proc.stderr))
+            # A non-zero exit code means the R code failed; otherwise stderr is just messages/warnings.
+            try:
+                suggestions = ask(
+                    prompt=f"""
+The following R code failed.
+
+Code:
+{src}
+
+Error:
+{proc.stderr}
+
+Provide:
+1. A short explanation.
+2. At least 5 suggestions.
+3. Corrected R code if possible.
+""",
+                    system="You are an expert R debugging assistant.",
+                    max_tokens=1000
+                )
+                outputs.append(("text", suggestions))
+            except Exception:
+                pass
+    else:
+        outputs.append(("text", proc.stderr))
     for png in sorted(glob.glob(os.path.join(workdir, "plot_*.png"))):
         with open(png, "rb") as f:
             outputs.append(("image", f.read()))
@@ -322,7 +372,6 @@ if (!requireNamespace("package_name", quietly = TRUE)) {{
 
 before calling library(package_name).
 
-For any error, make a list of at least five suggestions to the user's code.
 """
 
     prompt = f"""
