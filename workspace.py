@@ -309,6 +309,18 @@ Rules:
 4. Return code only.
 5. No markdown fences.
 6. No explanations.
+
+Additional rules for R:
+- Prefer base R whenever possible.
+- Avoid external packages unless necessary.
+- If using a package, check whether it is installed first.
+- When an external package is required, use:
+
+if (!requireNamespace("package_name", quietly = TRUE)) {{
+    install.packages("package_name")
+}}
+
+before calling library(package_name).
 """
 
     prompt = f"""
