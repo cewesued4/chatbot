@@ -292,6 +292,8 @@ def generate_cell():
 #And here we convert the notebook into a real Jupyter notebook file or format
 #Loading Jupyter noteboook library, importing notebook constructors used to build notebook structure
 def to_ipynb():
+    import nbformat
+    from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
     cells = []
     if any(c["type"] == "r" for c in st.session_state.cells):
         cells.append(new_code_cell("%load_ext rpy2.ipython"))
