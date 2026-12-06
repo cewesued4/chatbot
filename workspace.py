@@ -308,6 +308,28 @@ def generate_cell():
         6. No explanations.
         """
     )
+    code = ask(prompt, system=system, max_tokens=1500).strip()
+
+if lang == "r":
+    bad_tokens = [
+        "import ",
+        "def ",
+        "print(",
+        "plt.",
+        "pd.",
+        "np."
+    ]
+
+    if any(tok in code for tok in bad_tokens):
+        raise ValueError(
+            "Expected R code but model returned Python."
+        )
+
+if lang == "python":
+    if "<-" in code:
+        raise ValueError(
+            "Expected Python code but model returned R."
+        )
     prompt = f"Notebook so far:\n{notebook_context()}\n\nWrite a new {LANGS[lang]} that does: {request}"
     try: #here we call the LLM, AI model
         code = ask(prompt, system=system, max_tokens=1500).strip()
