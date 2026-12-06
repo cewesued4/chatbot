@@ -361,7 +361,7 @@ st.title("LLM Notebook")
 
 if not st.session_state.cells: #creating the first cell here, if notebook is empty
     add_cell(
-        "code",
+        "python",
         'reply = ask("Write a haiku about notebooks.")\nprint(reply)',
     )
 
