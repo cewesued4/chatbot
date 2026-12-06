@@ -11,10 +11,17 @@ import tempfile
 import traceback
 import uuid
 
+from openai import OpenAI
+
+@st.cache_resource
+def get_openai_client(api_key):
+    return OpenAI(api_key=api_key)
+
 os.environ.setdefault("MPLBACKEND", "Agg")  # headless matplotlib
 
 import streamlit as st
-import matplotlib.pyplot as plt
+def run_code(src, ns):
+    import matplotlib.pyplot as plt
 PROVIDERS = {
     "OpenAI": {"env": "OPENAI_API_KEY", "model": "gpt-4o"}
     
@@ -47,7 +54,8 @@ def ask(prompt, system="You are a helpful assistant.", max_tokens=1024, history=
 
         messages = [{"role": "system", "content": system}] + history
         messages.append({"role": "user", "content": prompt})
-        resp = OpenAI(api_key=key).chat.completions.create(
+        client = get_openai_client(key)
+        resp = client.chat.completions.create(
             model=model, messages=messages, max_completion_tokens=max_tokens
         )
         return resp.choices[0].message.content or ""
@@ -141,13 +149,10 @@ def run_r(src, workdir, timeout=120):
     script = (
         f'.ws <- "{ws}"; .pk <- "{pk}"\n'
         'if (file.exists(.ws)) load(.ws)\n'
-        'if (file.exists(.pk)) for (.p in readLines(.pk)) '
-        'suppressPackageStartupMessages(library(.p, character.only = TRUE))\n'
         + R_ASK +
         f'png("{plots}", width = 900, height = 600, res = 110)\n'
         + src + "\n"
         'invisible(dev.off())\n'
-        f'writeLines(setdiff(.packages(), {BASE_PKGS}), .pk)\n'
         'save.image(.ws)\n'
     )
     script_path = os.path.join(workdir, "cell.R")
@@ -198,7 +203,15 @@ if "ns" not in st.session_state:
     st.session_state.ns = fresh_namespace()
     st.session_state.cells = []
     st.session_state.counter = 0
-    st.session_state.r_dir = tempfile.mkdtemp(prefix="llm_notebook_r") #scratch folder for the R kernel
+    st.session_state.r_dir = None #scratch folder for the R kernel
+
+def get_r_dir():
+    if st.session_state.r_dir is None:
+        st.session_state.r_dir = tempfile.mkdtemp(
+            prefix="llm_notebook_r"
+        )
+    return st.session_state.r_dir
+
 
 #In this function we have three parameters: kind, which is for the code, the source, which is the initial content, and index, which is the insertion position
 #First we create the cell metadata using uuid, which is a universally unique identifier, or a bit number to uniquely identify information across systems.
@@ -221,7 +234,7 @@ def run_cell(cell):
     st.session_state.counter += 1
     cell["n"] = st.session_state.counter #stores execution number
     if cell["type"] == "r":
-        cell["outputs"] = run_r(get_src(cell), st.session_state.r_dir)
+        cell["outputs"] = run_r(get_src(cell), get_r_dir())
     else:
         cell["outputs"] = run_code(get_src(cell), st.session_state.ns)
 
@@ -257,7 +270,7 @@ def reset_kernel():
 def notebook_context(max_chars=6000):
     """Serialize the notebook so the LLM can see what exists so far."""
     parts = [] #storage list
-    for c in st.session_state.cells: #processing each cell
+    for c in st.session_state.cells[-10]: #processing each cell
         parts.append(f"[{c['type']}]\n{get_src(c)}") #adding cell source
         for kind, data in c["outputs"]: #looping through the outputs of the current cell
             if kind in ("text", "error"): #handling printed outputs, tracebacks, text and error outputs
@@ -361,8 +374,7 @@ st.title("LLM Notebook")
 
 if not st.session_state.cells: #creating the first cell here, if notebook is empty
     add_cell(
-        "python",
-        'reply = ask("Write a haiku about notebooks.")\nprint(reply)',
+        "python", ""
     )
 
 
