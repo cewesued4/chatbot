@@ -1,2 +1,1 @@
 r-base
-python3-rpy2

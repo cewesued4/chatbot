@@ -10,6 +10,7 @@ import sys
 import tempfile
 import traceback
 import uuid
+import rpy2.robjects as ro
 
 from openai import OpenAI
 
