@@ -10,18 +10,13 @@ import sys
 import tempfile
 import traceback
 import uuid
-import rpy2.robjects as ro
+
 
 from openai import OpenAI
 
 @st.cache_resource
 def get_openai_client(api_key):
     return OpenAI(api_key=api_key)
-
-@st.cache_resource
-def get_r():
-    import rpy2.robjects as ro
-    return ro
 
 os.environ.setdefault("MPLBACKEND", "Agg")  # headless matplotlib
 
