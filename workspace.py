@@ -10,7 +10,7 @@ import sys
 import tempfile
 import traceback
 import uuid
-
+import streamlit as st
 
 from openai import OpenAI
 
@@ -20,7 +20,7 @@ def get_openai_client(api_key):
 
 os.environ.setdefault("MPLBACKEND", "Agg")  # headless matplotlib
 
-import streamlit as st
+
 def run_code(src, ns):
     import matplotlib.pyplot as plt
 PROVIDERS = {
