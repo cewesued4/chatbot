@@ -292,10 +292,21 @@ def generate_cell():
         return
     lang = st.session_state.get("gen_lang", "python")
     system = (
-        f"You write {LANGS[lang]} code for one cell of a Jupyter-style notebook. "
-        "Variables from earlier cells are already in scope. "
-        "A helper `ask(prompt)` calls an LLM and returns a string. "
-        "Return ONLY code, no markdown fences, no explanation."
+        f"""
+        You are generating code for a notebook cell.
+
+        The language has already been chosen by the user.
+
+        REQUIRED LANGUAGE: {LANGS[lang]}
+
+        Rules:
+        1. Generate ONLY {LANGS[lang]} code.
+        2. Never generate Python when the language is R.
+        3. Never generate R when the language is Python.
+        4. Return code only.
+        5. No markdown fences.
+        6. No explanations.
+        """
     )
     prompt = f"Notebook so far:\n{notebook_context()}\n\nWrite a new {LANGS[lang]} that does: {request}"
     try: #here we call the LLM, AI model
