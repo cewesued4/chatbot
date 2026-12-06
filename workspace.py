@@ -287,59 +287,81 @@ def notebook_context(max_chars=6000):
 
 #so, first we define a function that asks the LLM to create a new notebook cell automatically
 def generate_cell():
+
     request = st.session_state.get("gen_request", "").strip()
+
     if not request:
         return
+
     lang = st.session_state.get("gen_lang", "python")
-    system = (
-        f"""
-        You are generating code for a notebook cell.
 
-        The language has already been chosen by the user.
+    system = f"""
+You are generating code for a notebook cell.
 
-        REQUIRED LANGUAGE: {LANGS[lang]}
+The language has already been chosen by the user.
 
-        Rules:
-        1. Generate ONLY {LANGS[lang]} code.
-        2. Never generate Python when the language is R.
-        3. Never generate R when the language is Python.
-        4. Return code only.
-        5. No markdown fences.
-        6. No explanations.
-        """
-    )
-    code = ask(prompt, system=system, max_tokens=1500).strip()
+REQUIRED LANGUAGE: {LANGS[lang]}
 
-    if lang == "r":
-        bad_tokens = [
-        "import ",
-        "def ",
-        "print(",
-        "plt.",
-        "pd.",
-        "np."
-        ]
+Rules:
+1. Generate ONLY {LANGS[lang]} code.
+2. Never generate Python when the language is R.
+3. Never generate R when the language is Python.
+4. Return code only.
+5. No markdown fences.
+6. No explanations.
+"""
 
-    if any(tok in code for tok in bad_tokens):
-        raise ValueError(
-            "Expected R code but model returned Python."
-        )
+    prompt = f"""
+Language: {LANGS[lang]}
 
-    if lang == "python":
-        if "<-" in code:
-            raise ValueError(
-                "Expected Python code but model returned R."
-            )
-    prompt = f"""Language: {LANGS[lang]} Notebook context:{notebook_context()}Task:{request}Generate a single {LANGS[lang]} notebook cell.Output only code."""
-    try: #here we call the LLM, AI model
-        code = ask(prompt, system=system, max_tokens=1500).strip()
-        if code.startswith("```"):
-            code = code.split("\n", 1)[1].rsplit("```", 1)[0]
+Notebook context:
+
+{notebook_context()}
+
+Task:
+
+{request}
+
+Generate a single {LANGS[lang]} notebook cell.
+Output only code.
+"""
+
+    try:
+
+        code = ask(
+            prompt,
+            system=system,
+            max_tokens=1500
+        ).strip()
+
+        if lang == "r":
+            bad_tokens = [
+                "import ",
+                "def ",
+                "print(",
+                "plt.",
+                "pd.",
+                "np."
+            ]
+
+            if any(tok in code for tok in bad_tokens):
+                raise ValueError(
+                    "Expected R code but model returned Python."
+                )
+
+        elif lang == "python":
+
+            if "<-" in code:
+                raise ValueError(
+                    "Expected Python code but model returned R."
+                )
+
         add_cell(lang, code)
+
         st.session_state.gen_error = None
+
     except Exception as e:
         st.session_state.gen_error = str(e)
-
 #And here we convert the notebook into a real Jupyter notebook file or format
 #Loading Jupyter noteboook library, importing notebook constructors used to build notebook structure
 def to_ipynb():
