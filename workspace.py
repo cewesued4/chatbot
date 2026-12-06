@@ -271,7 +271,7 @@ def reset_kernel():
 def notebook_context(max_chars=6000):
     """Serialize the notebook so the LLM can see what exists so far."""
     parts = [] #storage list
-    for c in st.session_state.cells[-10]: #processing each cell
+    for c in st.session_state.cells[-10:]: #processing each cell
         parts.append(f"[{c['type']}]\n{get_src(c)}") #adding cell source
         for kind, data in c["outputs"]: #looping through the outputs of the current cell
             if kind in ("text", "error"): #handling printed outputs, tracebacks, text and error outputs
